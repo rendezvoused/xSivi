@@ -1,0 +1,2022 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>xSivi</title>
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Fredoka:wght@600;700&family=Instrument+Serif:ital@1&family=Nunito:wght@700;800;900&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    /* =========================================
+       PALETA DE COLORES ARMONIZADA CON EL PERSONAJE
+       (Azul medianoche, borgoña/vino y crema pastel)
+       ========================================= */
+    :root {
+      --bg-base: #121724;
+      --img-fondo-pantalla: url('https://u.cubeupload.com/xGabriela17/231.png');
+      --overlay-fondo: rgba(16, 21, 34, 0.76);
+      --blur-fondo: 20px;
+
+      --crema-tarjeta: #e6dfd5;
+      --crema-suave: #efeae2;
+      --azul-principal: #2c3e63;
+      --azul-pastel: #586f99;
+      --azul-oscuro: #1d2a45;
+      --acento-fresa: #8f3848;
+      --borde-tinta: #151924;
+      --sombra-tinta: rgba(12, 16, 26, 0.72);
+      --sombra-profunda: rgba(8, 11, 18, 0.65);
+      --blanco: #f7f4ef;
+      --texto-oscuro: #1c2130;
+
+      /* Vidrio transparente en el mismo color crema pastel de la ventana */
+      --glass-bg: rgba(230, 223, 213, 0.72);
+      --glass-surface: rgba(247, 244, 239, 0.58);
+
+      /* Imágenes principales */
+      --img-fondo-post: url('https://i.pinimg.com/1200x/4d/b6/01/4db601f2c13e8e830b5d13e45a9e86c1.jpg');
+      --img-avatar-circulo: url('https://u.cubeupload.com/xGabriela17/a34.png');
+      --img-personaje-central: url('https://u.cubeupload.com/xGabriela17/ulti.png');
+      --img-vertical-extra: url('https://u.cubeupload.com/xGabriela17/a13.png');
+
+      /* 6 Imágenes para los 6 enlaces (2 columnas x 3 filas) */
+      --link-img-1: url('https://u.cubeupload.com/xGabriela17/4.png');
+      --link-img-2: url('https://u.cubeupload.com/xGabriela17/1.png');
+      --link-img-3: url('https://u.cubeupload.com/xGabriela17/5.png');
+      --link-img-4: url('https://u.cubeupload.com/xGabriela17/918F4.png');
+      --link-img-5: url('https://u.cubeupload.com/xGabriela17/2.png');
+      --link-img-6: url('https://u.cubeupload.com/xGabriela17/3.png');
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-base);
+      font-family: 'Nunito', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Fondo con imagen desenfocada + capa de color semitransparente */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: -30px;
+      background-image:
+        linear-gradient(var(--overlay-fondo), var(--overlay-fondo)),
+        var(--img-fondo-pantalla);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      filter: blur(var(--blur-fondo));
+      -webkit-filter: blur(var(--blur-fondo));
+      transform: scale(1.06);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .stage-wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .canvas-card {
+      position: relative;
+      width: 680px;
+      height: 680px;
+      flex-shrink: 0;
+      transform-origin: center center;
+    }
+
+    /* =========================================
+       GESTIÓN DE PANTALLAS (TRANSICIÓN SUAVE)
+       ========================================= */
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.96);
+      transition: opacity 0.42s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .screen.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    /* =========================================
+       APARICIÓN ESCALONADA EN PANTALLA 2
+       ========================================= */
+    #screen2 .ig-card {
+      opacity: 0;
+      transform: translateY(14px) scale(0.97);
+      transition: opacity 0.45s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      transition-delay: 0s;
+    }
+
+    #screen2.active .ig-card {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      transition-delay: 0.05s;
+    }
+
+    #screen2 .stagger-item {
+      opacity: 0;
+      transform: translateY(12px) scale(0.95);
+      transition: opacity 0.42s ease, transform 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+      transition-delay: 0s;
+    }
+
+    #screen2.active .stagger-item {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    #screen2.active .stagger-1 { transition-delay: 0.42s; }
+    #screen2.active .stagger-2 { transition-delay: 0.54s; }
+    #screen2.active .stagger-3 { transition-delay: 0.66s; }
+    #screen2.active .stagger-4 { transition-delay: 0.78s; }
+    #screen2.active .stagger-5 { transition-delay: 0.90s; }
+
+    /* =========================================
+       CAPA BLUR + BLANCO Y NEGRO AL ABRIR MODALES
+       ========================================= */
+    .modal-backdrop-blur {
+      position: fixed;
+      inset: 0;
+      background: rgba(14, 18, 28, 0.45);
+      backdrop-filter: blur(6px) grayscale(100%);
+      -webkit-backdrop-filter: blur(6px) grayscale(100%);
+      z-index: 25;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-backdrop-blur.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* =========================================
+       PANTALLA 1: TARJETA DE BIENVENIDA COMPACTA
+       ========================================= */
+    .intro-card-wrap {
+      position: relative;
+      width: 410px;
+      cursor: pointer;
+      transition: transform 0.25s ease;
+    }
+
+    .intro-card-wrap:hover {
+      transform: translateY(-4px);
+    }
+
+    .intro-x-badge {
+      position: absolute;
+      top: -15px;
+      left: -10px;
+      width: 48px;
+      height: 48px;
+      background: var(--azul-principal);
+      border: 3px solid var(--borde-tinta);
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 5px 0 var(--sombra-tinta), 0 10px 18px var(--sombra-profunda);
+      z-index: 5;
+    }
+
+    .intro-x-badge svg {
+      width: 26px;
+      height: 26px;
+    }
+
+    .intro-notif-badge {
+      position: absolute;
+      top: -18px;
+      right: -10px;
+      width: 48px;
+      height: 48px;
+      background: var(--blanco);
+      border: 3px solid var(--borde-tinta);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 5px 0 var(--sombra-tinta), 0 10px 18px var(--sombra-profunda);
+      z-index: 6;
+    }
+
+    .intro-notif-bell {
+      font-size: 20px;
+      color: var(--crema-tarjeta);
+      -webkit-text-stroke: 1.8px var(--borde-tinta);
+      transform-origin: top center;
+      animation: bellSwing 2.2s infinite ease-in-out;
+    }
+
+    .intro-notif-count {
+      position: absolute;
+      top: -7px;
+      right: -7px;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 4px;
+      background: var(--acento-fresa);
+      border: 2.5px solid var(--borde-tinta);
+      border-radius: 50%;
+      color: var(--blanco);
+      font-family: 'Fredoka', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 0 var(--sombra-tinta);
+      animation: badgePop 2.2s infinite ease-in-out;
+    }
+
+    @keyframes bellSwing {
+      0%, 55%, 100% { transform: rotate(0deg); }
+      62% { transform: rotate(16deg); }
+      70% { transform: rotate(-14deg); }
+      78% { transform: rotate(10deg); }
+      86% { transform: rotate(-6deg); }
+    }
+
+    @keyframes badgePop {
+      0%, 55%, 100% { transform: scale(1); }
+      65% { transform: scale(1.18); }
+      78% { transform: scale(0.95); }
+    }
+
+    .intro-body {
+      width: 100%;
+      background: var(--crema-tarjeta);
+      border: 3px solid var(--borde-tinta);
+      border-radius: 28px;
+      padding: 22px 22px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 9px 0 var(--sombra-tinta), 0 24px 44px var(--sombra-profunda);
+    }
+
+    .intro-avatar-frame {
+      width: 128px;
+      height: 128px;
+      background: var(--blanco);
+      border: 2.5px solid var(--borde-tinta);
+      border-radius: 18px;
+      padding: 7px;
+      flex-shrink: 0;
+      box-shadow: 0 3px 0 rgba(18, 22, 34, 0.25);
+    }
+
+    .intro-avatar-img {
+      width: 100%;
+      height: 100%;
+      border-radius: 12px;
+      background-image: var(--img-avatar-circulo);
+      background-size: cover;
+      background-position: center;
+    }
+
+    .intro-right-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .intro-name-box {
+      padding: 2px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .intro-title-text {
+      font-family: 'Space Mono', monospace;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--texto-oscuro);
+      letter-spacing: -0.5px;
+    }
+
+    .intro-sub-text {
+      font-family: 'Space Mono', monospace;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--acento-fresa);
+    }
+
+    .intro-bottom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .intro-deco-bars {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .intro-deco-bars span {
+      display: block;
+      width: 100%;
+      height: 8px;
+      background: var(--blanco);
+      border: 2px solid var(--borde-tinta);
+      border-radius: 6px;
+    }
+
+    .intro-click-btn {
+      position: relative;
+      width: 60px;
+      height: 54px;
+      background: var(--azul-principal);
+      border: 2.5px solid var(--borde-tinta);
+      border-radius: 14px;
+      box-shadow: inset 0 0 0 2.5px var(--blanco), 0 5px 0 var(--sombra-tinta);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      animation: btnPulse 1.6s infinite ease-in-out;
+    }
+
+    .intro-click-btn::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 18px;
+      border: 2.5px solid var(--acento-fresa);
+      opacity: 0;
+      animation: ringRipple 1.6s infinite ease-out;
+      pointer-events: none;
+    }
+
+    .click-hand-svg {
+      width: 30px;
+      height: 30px;
+      animation: handTap 1.6s infinite ease-in-out;
+      transform-origin: 45% 25%;
+    }
+
+    .click-spark {
+      animation: sparkBlink 1.6s infinite ease-in-out;
+    }
+
+    @keyframes btnPulse {
+      0%, 100% { transform: scale(1); }
+      45% { transform: scale(1.06); }
+      60% { transform: scale(0.95); }
+    }
+
+    @keyframes ringRipple {
+      0%, 40% { opacity: 0; transform: scale(0.92); }
+      62% { opacity: 0.75; transform: scale(1.04); }
+      100% { opacity: 0; transform: scale(1.25); }
+    }
+
+    @keyframes handTap {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      45% { transform: translate(-2px, -3px) scale(1.06); }
+      60% { transform: translate(2px, 2px) scale(0.9); }
+    }
+
+    @keyframes sparkBlink {
+      0%, 48%, 100% { opacity: 0.35; transform: scale(0.85); }
+      60%, 78% { opacity: 1; transform: scale(1.15); }
+    }
+
+    /* =========================================
+       TOOLTIP PERSONALIZADO EN PANTALLA 2
+       ========================================= */
+    [data-tip] {
+      position: relative;
+    }
+
+    [data-tip]::after {
+      content: attr(data-tip);
+      position: absolute;
+      bottom: calc(100% + 7px);
+      left: 50%;
+      transform: translateX(-50%) translateY(4px);
+      padding: 3px 9px;
+      background: var(--crema-suave);
+      border: 2px solid var(--borde-tinta);
+      border-radius: 9px;
+      color: var(--texto-oscuro);
+      font-family: 'Nunito', sans-serif;
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      box-shadow: 0 4px 0 var(--sombra-tinta), 0 8px 14px var(--sombra-profunda);
+      z-index: 60;
+    }
+
+    [data-tip]:hover::after {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =========================================
+       PANTALLA 2: VENTANAS Y CUADRO PRINCIPAL
+       ========================================= */
+    .back-intro-btn {
+      position: absolute;
+      top: 46px;
+      left: 118px;
+      width: 34px;
+      height: 34px;
+      background: var(--acento-fresa);
+      border: 2.5px solid var(--borde-tinta);
+      border-radius: 10px;
+      color: var(--blanco);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--sombra-tinta), 0 10px 18px var(--sombra-profunda);
+      z-index: 10;
+    }
+
+    .back-intro-btn:hover {
+      transform: translateY(-2px);
+      background: var(--azul-principal);
+      color: var(--blanco);
+    }
+
+    /* Tarjeta principal central */
+    .ig-card {
+      position: absolute;
+      top: 56px;
+      left: 130px;
+      width: 420px;
+      height: 514px;
+      background: var(--crema-tarjeta);
+      border: 3px solid var(--borde-tinta);
+      border-radius: 24px;
+      box-shadow: 0 10px 0 var(--sombra-tinta), 0 28px 52px var(--sombra-profunda);
+      display: flex;
+      flex-direction: column;
+      z-index: 2;
+      overflow: visible;
+    }
+
+    .ig-header {
+      position: relative;
+      height: 52px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--crema-tarjeta);
+      border-bottom: 2.5px solid var(--borde-tinta);
+      border-radius: 21px 21px 0 0;
+      z-index: 1;
+    }
+
+    .ig-user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .ig-avatar {
+      width: 33px;
+      height: 33px;
+      border-radius: 9px;
+      border: 2px solid var(--borde-tinta);
+      background-image: var(--img-avatar-circulo);
+      background-size: cover;
+      background-position: center;
+    }
+
+    .ig-username {
+      font-family: 'Space Mono', monospace;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--texto-oscuro);
+    }
+
+    .ig-dots-btn {
+      width: 30px;
+      height: 30px;
+      background: var(--blanco);
+      border: 2px solid var(--borde-tinta);
+      border-radius: 8px;
+      color: var(--texto-oscuro);
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 0 var(--sombra-tinta);
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .ig-dots-btn:hover {
+      background: var(--azul-principal);
+      color: var(--blanco);
+    }
+
+    .ig-dots-btn:active {
+      transform: translateY(1px);
+    }
+
+    .ig-media-box {
+      position: relative;
+      width: 100%;
+      height: 330px;
+      background: linear-gradient(160deg, #324468 0%, #243250 55%, #1a243b 100%);
+      border-bottom: 2.5px solid var(--borde-tinta);
+      overflow: visible;
+      z-index: 3;
+    }
+
+    .ig-media-bg {
+      position: absolute;
+      inset: 0;
+      background-image: var(--img-fondo-post);
+      background-size: cover;
+      background-position: center;
+      filter: blur(1px);
+      opacity: 0.42;
+      overflow: hidden;
+    }
+
+    /* Personaje central: sombra proyectada hacia arriba/izquierda y recortada en el borde inferior */
+    .ig-character {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 360px;
+      height: 416px;
+      background-image: var(--img-personaje-central);
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: bottom center;
+      filter:
+        drop-shadow(-8px -8px 10px rgba(10, 14, 24, 0.6))
+        drop-shadow(-14px -14px 24px rgba(8, 11, 20, 0.72));
+      clip-path: inset(-120px -120px 0px -120px);
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .ig-watermark {
+      position: absolute;
+      left: 12px;
+      bottom: 10px;
+      padding: 2px 8px;
+      background: var(--blanco);
+      border: 2px solid var(--borde-tinta);
+      border-radius: 7px;
+      font-family: 'Space Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--texto-oscuro);
+      box-shadow: 0 3px 0 var(--sombra-tinta);
+      z-index: 6;
+    }
+
+    .ig-footer {
+      position: relative;
+      flex: 1;
+      padding: 10px 16px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--blanco);
+      border-radius: 0 0 21px 21px;
+      z-index: 4;
+    }
+
+    .ig-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ig-actions-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ig-icon-btn {
+      background: none;
+      border: none;
+      font-size: 17.5px;
+      color: var(--texto-oscuro);
+      cursor: pointer;
+      transition: transform 0.18s ease, color 0.18s ease;
+    }
+
+    .ig-icon-btn:hover {
+      transform: scale(1.15);
+      color: var(--azul-principal);
+    }
+
+    .ig-icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .ig-icon-btn.liked {
+      color: var(--acento-fresa);
+    }
+
+    .ig-likes {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--texto-oscuro);
+    }
+
+    .ig-caption {
+      font-size: 11.5px;
+      color: var(--texto-oscuro);
+      line-height: 1.3;
+    }
+
+    .ig-caption strong {
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      margin-right: 4px;
+    }
+
+    .ig-caption span {
+      color: var(--acento-fresa);
+      font-weight: 700;
+    }
+
+    .ig-comments-link {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--azul-principal);
+      cursor: pointer;
+      width: fit-content;
+    }
+
+    .ig-comments-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Etiquetas metidas hacia adentro del borde izquierdo del cuadro principal */
+    .floating-tags {
+      position: absolute;
+      top: 102px;
+      left: 78px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 9px;
+      z-index: 8;
+    }
+
+    .tag-pill {
+      padding: 6px 15px;
+      font-size: 11.5px;
+      font-weight: 800;
+      border: 2.5px solid var(--borde-tinta);
+      border-radius: 11px;
+      box-shadow: 0 4.5px 0 var(--sombra-tinta), 0 10px 18px var(--sombra-profunda);
+      letter-spacing: 0.3px;
+    }
+
+    .tag-primary {
+      background: var(--crema-tarjeta);
+      color: var(--texto-oscuro);
+    }
+
+    .tag-secondary {
+      margin-left: 16px;
+      background: var(--acento-fresa);
+      color: var(--blanco);
+    }
+
+    .left-links-grid {
+      position: absolute;
+      top: 244px;
+      left: 34px;
+      display: grid;
+      grid-template-columns: repeat(2, 48px);
+      gap: 9px;
+      z-index: 6;
+    }
+
+    .polaroid-mini {
+      width: 48px;
+      height: 55px;
+      padding: 3.5px 3.5px 8px;
+      background: var(--blanco);
+      border: 2.5px solid var(--borde-tinta);
+      border-radius: 9px;
+      box-shadow: 0 4.5px 0 var(--sombra-tinta), 0 10px 16px var(--sombra-profunda);
+      display: block;
+      transition: transform 0.22s ease, background 0.22s ease;
+    }
+
+    .polaroid-mini:hover {
+      transform: translateY(-3px) scale(1.06);
+      background: var(--crema-tarjeta);
+      z-index: 12;
+    }
+
+    .polaroid-mini-img {
+      width: 100%;
+      height: 100%;
+      border-radius: 4px;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .pm-1 { background-image: var(--link-img-1); }
+    .pm-2 { background-image: var(--link-img-2); }
+    .pm-3 { background-image: var(--link-img-3); }
+    .pm-4 { background-image: var(--link-img-4); }
+    .pm-5 { background-image: var(--link-img-5); }
+    .pm-6 { background-image: var(--link-img-6); }
+
+    .right-polaroid-col {
+      position: absolute;
+      top: 56px;
+      right: 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 6;
+    }
+
+    .polaroid-side {
+      width: 64px;
+      height: 73px;
+      padding: 4px 4px 11px;
+      background: var(--crema-tarjeta);
+      border: 2.5px solid var(--borde-tinta);
+      border-radius: 11px;
+      box-shadow: 0 5px 0 var(--sombra-tinta), 0 12px 20px var(--sombra-profunda);
+      display: block;
+      cursor: pointer;
+      transition: transform 0.22s ease, background 0.22s ease;
+    }
+
+    .polaroid-side:hover {
+      transform: translateX(-4px) scale(1.05);
+      background: var(--azul-principal);
+      z-index: 12;
+    }
+
+    .polaroid-side-img {
+      width: 100%;
+      height: 100%;
+      border-radius: 6px;
+      border: 1.5px solid var(--borde-tinta);
+      background-size: cover;
+      background-position: center;
+    }
+
+    .ps-about { background-image: var(--img-avatar-circulo); }
+    .ps-gallery { background-image: var(--img-vertical-extra); }
+
+    /* Minirreproductor compacto flotante */
+    .mini-player-card {
+      position: absolute;
+      top: 278px;
+      right: 32px;
+      width: 112px;
+      padding: 9px 8px 8px;
+      background: var(--crema-tarjeta);
+      border: 2.5px solid var(--borde-tinta);
+      border-radius: 14px;
+      box-shadow: 0 7px 0 var(--sombra-tinta), 0 18px 28px var(--sombra-profunda);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      z-index: 7;
+      cursor: pointer;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    #screen2.active .mini-player-card {
+      animation: playerFloat 3.4s ease-in-out 1.4s infinite;
+    }
+
+    #screen2.active .mini-player-card:hover {
+      animation-play-state: paused;
+      transform: translateY(-6px) scale(1.04);
+      box-shadow: 0 10px 0 var(--sombra-tinta), 0 22px 34px var(--sombra-profunda);
+    }
+
+    @keyframes playerFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .mini-player-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--texto-oscuro);
+      text-align: center;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-disc-wrap {
+      position: relative;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: var(--blanco);
+      border: 2px solid var(--borde-tinta);
+      padding: 2px;
+    }
+
+    .mini-disc-img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .mini-play-badge {
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--acento-fresa);
+      color: var(--blanco);
+      font-size: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--borde-tinta);
+    }
+
+    .mini-player-sub {
+      font-size: 9px;
+      font-weight: 800;
+      color: var(--azul-principal);
+    }
+
+    /* =========================================
+       MODALES CON TRANSPARENCIA CREMA PASTEL
+       ========================================= */
+    .modal-overlay {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 3px solid var(--borde-tinta);
+      border-radius: 24px;
+      z-index: 30;
+      display: none;
+      flex-direction: column;
+      box-shadow: 0 11px 0 var(--sombra-tinta), 0 28px 54px var(--sombra-profunda);
+      animation: fadeScaleCenter 0.25s ease forwards;
+      color: var(--texto-oscuro);
+      overflow: hidden;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    @keyframes fadeScaleCenter {
+      from { opacity: 0; transform: translate(-50%, -50%) scale(0.94); }
+      to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+
+    .modal-top-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 900;
+      font-size: 14px;
+      color: var(--texto-oscuro);
+      flex-shrink: 0;
+    }
+
+    .modal-btn-icon {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 2px solid var(--borde-tinta);
+      background: var(--glass-surface);
+      color: var(--texto-oscuro);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      box-shadow: 0 3px 0 var(--sombra-tinta);
+      transition: all 0.2s ease;
+    }
+
+    .modal-close {
+      width: 30px;
+      padding: 0;
+      background: var(--acento-fresa);
+      border-color: var(--borde-tinta);
+      color: var(--blanco);
+    }
+
+    .modal-btn-icon:hover {
+      background: var(--azul-principal);
+      border-color: var(--borde-tinta);
+      color: var(--blanco);
+    }
+
+    /* ABOUT MODAL */
+    .about-modal {
+      width: min(365px, 90vw);
+      padding: 18px 22px 22px;
+      gap: 16px;
+    }
+
+    .about-clean-body {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .about-profile-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .about-pic {
+      width: 72px;
+      height: 72px;
+      border-radius: 14px;
+      border: 2.5px solid var(--borde-tinta);
+      background-image: var(--img-avatar-circulo);
+      background-size: cover;
+      background-position: center;
+      box-shadow: 0 3px 0 var(--sombra-tinta);
+      flex-shrink: 0;
+    }
+
+    .about-info-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--texto-oscuro);
+    }
+
+    .about-info-list li {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .about-info-list li i {
+      width: 16px;
+      text-align: center;
+      color: var(--azul-principal);
+    }
+
+    .about-info-list li i.fa-heart {
+      color: var(--acento-fresa);
+    }
+
+    .about-label {
+      color: var(--azul-principal);
+    }
+
+    .about-divider {
+      width: 100%;
+      height: 1.5px;
+      background: rgba(28, 33, 48, 0.22);
+    }
+
+    .about-likes-text {
+      font-size: 12px;
+      line-height: 1.4;
+      font-weight: 700;
+      color: var(--texto-oscuro);
+    }
+
+    .about-likes-text i {
+      color: var(--azul-principal);
+    }
+
+    .about-quote-text {
+      padding-left: 10px;
+      border-left: 3px solid var(--acento-fresa);
+      font-size: 11.5px;
+      font-style: italic;
+      font-weight: 700;
+      color: var(--azul-principal);
+    }
+
+    /* DEDICATORIAS MODAL */
+    .ded-modal {
+      width: min(380px, 90vw);
+      padding: 16px 20px 18px;
+      gap: 14px;
+    }
+
+    .ded-card-inner {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .ded-avatar {
+      width: 82px;
+      height: 82px;
+      border-radius: 13px;
+      border: 2px solid var(--borde-tinta);
+      background-size: cover;
+      background-position: center;
+      box-shadow: 0 3px 0 rgba(12, 16, 26, 0.35);
+      flex-shrink: 0;
+    }
+
+    .ded-body-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 82px;
+    }
+
+    .ded-text {
+      font-size: 11.5px;
+      line-height: 1.45;
+      font-weight: 700;
+      color: var(--texto-oscuro);
+      text-align: justify;
+      hyphens: auto;
+    }
+
+    .ded-footer-row {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ded-signature {
+      margin: 0;
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--acento-fresa);
+    }
+
+    .ded-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .ded-subtle-arrow {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1.5px solid rgba(28, 33, 48, 0.35);
+      background: var(--glass-surface);
+      color: var(--azul-principal);
+      font-size: 8.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .ded-subtle-arrow:hover {
+      background: var(--blanco);
+      border-color: var(--borde-tinta);
+      color: var(--texto-oscuro);
+    }
+
+    /* MUSIC MODAL */
+    .music-modal {
+      width: min(305px, 88vw);
+      height: 395px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 22px 18px;
+    }
+
+    .music-back-btn {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--acento-fresa);
+      color: var(--blanco);
+      border: 2px solid var(--borde-tinta);
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 0 var(--sombra-tinta);
+      transition: all 0.2s ease;
+    }
+
+    .music-back-btn:hover {
+      background: var(--azul-principal);
+    }
+
+    .music-cover-box {
+      width: 156px;
+      height: 156px;
+      margin-top: 14px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2.5px solid var(--borde-tinta);
+      background: var(--blanco);
+      box-shadow: 0 6px 0 var(--sombra-tinta), 0 12px 20px rgba(12, 16, 26, 0.35);
+    }
+
+    .music-cover-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .music-meta-row {
+      width: 100%;
+      text-align: center;
+    }
+
+    .music-titles h3 {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--texto-oscuro);
+    }
+
+    .music-titles p {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--acento-fresa);
+    }
+
+    .music-progress-area {
+      width: 100%;
+    }
+
+    .music-progress-bar {
+      width: 100%;
+      height: 7px;
+      background: var(--glass-surface);
+      border: 2px solid var(--borde-tinta);
+      border-radius: 6px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .music-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--azul-principal);
+    }
+
+    .music-times {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9.5px;
+      font-weight: 800;
+      color: var(--texto-oscuro);
+      margin-top: 4px;
+    }
+
+    .music-controls-row {
+      width: 100%;
+      max-width: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .m-ctrl-btn {
+      background: none;
+      border: none;
+      color: var(--texto-oscuro);
+      font-size: 13px;
+      cursor: pointer;
+      transition: color 0.2s ease, transform 0.15s ease;
+    }
+
+    .m-ctrl-btn.active,
+    .m-ctrl-btn:hover {
+      color: var(--acento-fresa);
+      transform: scale(1.1);
+    }
+
+    .m-play-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2.5px solid var(--borde-tinta);
+      background: var(--azul-principal);
+      color: var(--blanco);
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 3.5px 0 var(--sombra-tinta);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .m-play-circle:hover {
+      background: var(--acento-fresa);
+      transform: scale(1.05);
+    }
+
+    /* =========================================
+       GALLERY MODAL: GRANDE, TRANSPARENCIA CREMA PASTEL Y BIEN ENCUADRADO
+       ========================================= */
+    .gallery-modal {
+      width: min(530px, 92vw);
+      height: min(540px, 88vh);
+      padding: 18px 22px 22px;
+      gap: 14px;
+    }
+
+    .gallery-grid-view {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .grid-thumb-card {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      border-radius: 13px;
+      border: 2px solid var(--borde-tinta);
+      overflow: hidden;
+      cursor: pointer;
+      background: var(--glass-surface);
+      box-shadow: 0 4px 0 var(--sombra-tinta);
+      transition: transform 0.25s ease;
+    }
+
+    .grid-thumb-card:hover {
+      transform: scale(1.03);
+      z-index: 2;
+    }
+
+    .grid-thumb-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: blur(5px);
+      transition: filter 0.3s ease;
+    }
+
+    .grid-thumb-card:hover img {
+      filter: blur(0px);
+    }
+
+    .gallery-single-view {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .gallery-single-view.active {
+      display: flex;
+    }
+
+    .gallery-viewer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .gal-arrow {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      border: 2px solid var(--borde-tinta);
+      background: var(--glass-surface);
+      color: var(--texto-oscuro);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 0 var(--sombra-tinta);
+      transition: all 0.2s ease;
+    }
+
+    .gal-arrow:hover {
+      background: var(--azul-principal);
+      color: var(--blanco);
+    }
+
+    .gal-image-stage {
+      flex: 1;
+      height: 100%;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Contenedor ajustado al tamaño real de la imagen para anclar la marca de agua */
+    .gal-img-wrapper {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
+      max-height: 100%;
+    }
+
+    /* Imagen abierta sin borde */
+    .gal-img-wrapper img {
+      display: block;
+      max-width: 100%;
+      max-height: min(440px, 72vh);
+      object-fit: contain;
+      border-radius: 14px;
+      border: none;
+      box-shadow: 0 12px 30px rgba(8, 11, 18, 0.45);
+    }
+
+    /* Marca de agua sutil en cursiva dentro de la imagen */
+    .gal-watermark-sivi {
+      position: absolute;
+      right: 14px;
+      bottom: 10px;
+      font-family: 'Alex Brush', 'Instrument Serif', cursive;
+      font-style: italic;
+      font-size: 32px;
+      font-weight: 400;
+      letter-spacing: 0.5px;
+      color: rgba(247, 244, 239, 0.8);
+      text-shadow:
+        0 0 10px rgba(255, 255, 255, 0.55),
+        0 2px 5px rgba(12, 16, 26, 0.7);
+      pointer-events: none;
+      z-index: 4;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Capa difuminada + blanco y negro para el fondo al abrir ventanas emergentes -->
+  <div class="modal-backdrop-blur" id="modalBackdrop" onclick="closeAllModals()"></div>
+
+  <div class="stage-wrapper">
+    <div class="canvas-card" id="canvasCard">
+
+      <!-- =========================================
+           PANTALLA 1: TARJETA DE BIENVENIDA COMPACTA
+           ========================================= -->
+      <section class="screen active" id="screen1">
+        <div class="intro-card-wrap" onclick="goToScreen(2)">
+          <div class="intro-x-badge" aria-hidden="true">
+            <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+              <path d="M8 8 L24 24 M24 8 L8 24"
+                    stroke="#151924"
+                    stroke-width="6.5"
+                    stroke-linecap="round"/>
+              <path d="M8 8 L24 24 M24 8 L8 24"
+                    stroke="#f7f4ef"
+                    stroke-width="3"
+                    stroke-linecap="round"/>
+            </svg>
+          </div>
+
+          <div class="intro-notif-badge" aria-label="1 notificación nueva">
+            <i class="fa-solid fa-bell intro-notif-bell"></i>
+            <span class="intro-notif-count">1</span>
+          </div>
+
+          <div class="intro-body">
+            <div class="intro-avatar-frame">
+              <div class="intro-avatar-img"></div>
+            </div>
+
+            <div class="intro-right-col">
+              <div class="intro-name-box">
+                <div class="intro-title-text">xSivi</div>
+                <div class="intro-sub-text">306281691</div>
+              </div>
+
+              <div class="intro-bottom-row">
+                <div class="intro-deco-bars">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
+
+                <button type="button" class="intro-click-btn" aria-label="Entrar">
+                  <svg class="click-hand-svg" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <g class="click-spark" stroke="#f7f4ef" stroke-width="2.6" stroke-linecap="round">
+                      <line x1="20" y1="5" x2="20" y2="9" />
+                      <line x1="12" y1="8" x2="15" y2="11" />
+                      <line x1="28" y1="8" x2="25" y2="11" />
+                      <line x1="10" y1="16" x2="14" y2="16" />
+                      <line x1="30" y1="16" x2="26" y2="16" />
+                    </g>
+                    <path d="M18 14 C18 12.3 19.3 11 21 11 C22.7 11 24 12.3 24 14 L24 23 L26.5 23 C27.8 23 29 23.8 29.4 25 L32 25.5 C33.5 25.8 34.5 27.1 34.5 28.6 L34.5 34.5 C34.5 39.2 30.7 43 26 43 L20.5 43 C17.1 43 14.1 41 12.7 37.9 L9.8 31.4 C9.1 29.9 9.8 28.1 11.3 27.5 C12.7 26.9 14.3 27.5 15 28.8 L18 33 L18 14 Z"
+                          fill="#f7f4ef"
+                          stroke="#151924"
+                          stroke-width="2.2"
+                          stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================
+           PANTALLA 2: PRIMERO EL CUADRO PRINCIPAL Y LUEGO EL RESTO
+           ========================================= -->
+      <section class="screen" id="screen2">
+        <button type="button" class="back-intro-btn stagger-item stagger-1" onclick="goToScreen(1)" data-tip="Volver">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <div class="floating-tags stagger-item stagger-2">
+          <div class="tag-pill tag-primary">xSivi 🍁</div>
+          <div class="tag-pill tag-secondary">AFN</div>
+        </div>
+
+        <div class="left-links-grid stagger-item stagger-3">
+          <a href="https://xat.me/xShirou" target="_blank" class="polaroid-mini" data-tip="Shirou">
+            <div class="polaroid-mini-img pm-1"></div>
+          </a>
+          <a href="https://xat.me/Nyxess" target="_blank" class="polaroid-mini" data-tip="Gab">
+            <div class="polaroid-mini-img pm-2"></div>
+          </a>
+          <a href="https://xat.me/Dazai" target="_blank" class="polaroid-mini" data-tip="Riun">
+            <div class="polaroid-mini-img pm-3"></div>
+          </a>
+          <a href="https://xat.me/Frieren" target="_blank" class="polaroid-mini" data-tip="Sinbi">
+            <div class="polaroid-mini-img pm-4"></div>
+          </a>
+          <a href="https://xat.me/-" target="_blank" class="polaroid-mini" data-tip="Kire">
+            <div class="polaroid-mini-img pm-5"></div>
+          </a>
+          <a href="https://xat.me/xAvansWife" target="_blank" class="polaroid-mini" data-tip="Shurita">
+            <div class="polaroid-mini-img pm-6"></div>
+          </a>
+        </div>
+
+        <!-- CUADRO PRINCIPAL (aparece primero) -->
+        <div class="ig-card">
+          <div class="ig-header">
+            <div class="ig-user-info" onclick="openAbout()" data-tip="Ver About Me">
+              <div class="ig-avatar"></div>
+              <span class="ig-username">Sivi</span>
+            </div>
+            <button type="button" class="ig-dots-btn" tabindex="-1">
+              <i class="fa-solid fa-ellipsis-vertical"></i>
+            </button>
+          </div>
+
+          <div class="ig-media-box">
+            <div class="ig-media-bg"></div>
+            <div class="ig-character"></div>
+            <span class="ig-watermark">ID:306281691</span>
+          </div>
+
+          <div class="ig-footer">
+            <div class="ig-actions">
+              <div class="ig-actions-left">
+                <button type="button" class="ig-icon-btn liked" tabindex="-1">
+                  <i class="fa-solid fa-heart"></i>
+                </button>
+                <button type="button" class="ig-icon-btn" tabindex="-1">
+                  <i class="fa-regular fa-comment"></i>
+                </button>
+                <button type="button" class="ig-icon-btn" tabindex="-1">
+                  <i class="fa-regular fa-paper-plane"></i>
+                </button>
+              </div>
+              <button type="button" class="ig-icon-btn" tabindex="-1">
+                <i class="fa-regular fa-bookmark"></i>
+              </button>
+            </div>
+
+            <div class="ig-likes">306,281 likes</div>
+            <div class="ig-caption">
+              <strong>xSivi</strong> Anime, K-dramas, chismes, PS, ML <span>...more</span>
+            </div>
+            <div class="ig-comments-link" onclick="openDedications()">
+              Ver comentarios
+            </div>
+          </div>
+        </div>
+
+        <div class="right-polaroid-col stagger-item stagger-4">
+          <div class="polaroid-side" onclick="openAbout()" data-tip="About Me">
+            <div class="polaroid-side-img ps-about"></div>
+          </div>
+          <div class="polaroid-side" onclick="openGalleryGrid()" data-tip="Pcback / Pstyle">
+            <div class="polaroid-side-img ps-gallery"></div>
+          </div>
+        </div>
+
+        <div class="mini-player-card stagger-item stagger-5" onclick="openMusic()" data-tip="Abrir reproductor">
+          <span class="mini-player-label" id="miniTrackName">Te Veo</span>
+          <div class="mini-disc-wrap">
+            <img id="miniCoverImg" class="mini-disc-img" src="https://i.audiomack.com/jose-madero/737c0da956.webp" alt="Música" />
+            <div class="mini-play-badge"><i class="fa-solid fa-music"></i></div>
+          </div>
+          <span class="mini-player-sub">Playlist</span>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- =========================================
+       MODALES FUERA DEL LIENZO PARA QUE EL FONDO SE BLUREE EN B/N
+       ========================================= -->
+
+  <!-- MODAL 1: ABOUT ME -->
+  <div class="modal-overlay about-modal" id="aboutModal">
+    <div class="modal-top-bar">
+      <span><i class="fa-solid fa-user"></i> &nbsp;About Me</span>
+      <button type="button" class="modal-btn-icon modal-close" onclick="closeModal('aboutModal')">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="about-clean-body">
+      <div class="about-profile-row">
+        <div class="about-pic"></div>
+        <ul class="about-info-list">
+          <li><i class="fa-solid fa-signature"></i> <span class="about-label">Nombre:</span> Sivi</li>
+          <li><i class="fa-solid fa-earth-americas"></i> <span class="about-label">País:</span> AFN</li>
+          <li><i class="fa-solid fa-heart"></i> <span class="about-label">Mrr:</span> Shirou</li>
+          <li><i class="fa-solid fa-plus"></i> <span class="about-label">Bff:</span> Nyxess</li>
+        </ul>
+      </div>
+      <div class="about-divider"></div>
+      <p class="about-likes-text">
+        <strong><i class="fa-regular fa-bell"></i> Gustos:</strong> Anime, K-dramas, chismes, PS, ML.
+      </p>
+      <p class="about-quote-text">
+        “Eres mi más grande recompensa en esta vida.”
+      </p>
+    </div>
+  </div>
+
+  <!-- MODAL 2: DEDICATORIAS -->
+  <div class="modal-overlay ded-modal" id="dedModal">
+    <div class="modal-top-bar">
+      <span><i class="fa-regular fa-comment-dots"></i> &nbsp;Dedicatorias</span>
+      <button type="button" class="modal-btn-icon modal-close" onclick="closeModal('dedModal')">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="ded-card-inner">
+      <div class="ded-avatar" id="dedAvatar"></div>
+      <div class="ded-body-col">
+        <p class="ded-text" id="dedText"></p>
+        <div class="ded-footer-row">
+          <p class="ded-signature" id="dedAuthor"></p>
+          <div class="ded-controls">
+            <button type="button" class="ded-subtle-arrow" onclick="changeDedication(-1)" title="Anterior" aria-label="Anterior">
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <button type="button" class="ded-subtle-arrow" onclick="changeDedication(1)" title="Siguiente" aria-label="Siguiente">
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: REPRODUCTOR DE MÚSICA COMPACTO -->
+  <div class="modal-overlay music-modal" id="musicModal">
+    <button type="button" class="music-back-btn" onclick="closeModal('musicModal')">
+      <i class="fa-solid fa-chevron-left"></i>
+    </button>
+
+    <div class="music-cover-box">
+      <img id="musicCover" src="" alt="Portada" />
+    </div>
+
+    <div class="music-meta-row">
+      <div class="music-titles">
+        <h3 id="musicTitle">Título de canción</h3>
+        <p id="musicArtist">Artista</p>
+      </div>
+    </div>
+
+    <div class="music-progress-area">
+      <div class="music-progress-bar" id="progressBar" onclick="seekAudio(event)">
+        <div class="music-progress-fill" id="progressFill"></div>
+      </div>
+      <div class="music-times">
+        <span id="currentTimeText">0:00</span>
+        <span id="durationText">0:00</span>
+      </div>
+    </div>
+
+    <div class="music-controls-row">
+      <button type="button" class="m-ctrl-btn" id="shuffleBtn" onclick="toggleShuffle()">
+        <i class="fa-solid fa-shuffle"></i>
+      </button>
+      <button type="button" class="m-ctrl-btn" onclick="prevTrack()">
+        <i class="fa-solid fa-backward-step"></i>
+      </button>
+      <button type="button" class="m-play-circle" id="playPauseBtn" onclick="togglePlay()">
+        <i class="fa-solid fa-play" id="playPauseIcon"></i>
+      </button>
+      <button type="button" class="m-ctrl-btn" onclick="nextTrack()">
+        <i class="fa-solid fa-forward-step"></i>
+      </button>
+      <button type="button" class="m-ctrl-btn" id="repeatBtn" onclick="toggleRepeat()">
+        <i class="fa-solid fa-repeat"></i>
+      </button>
+    </div>
+
+    <audio id="audioPlayer" preload="metadata"></audio>
+  </div>
+
+  <!-- MODAL 4: GALERÍA (Pcback / Pstyle) -->
+  <div class="modal-overlay gallery-modal" id="galleryModal">
+    <div class="modal-top-bar">
+      <span id="galleryTitle">Pcback / Pstyle</span>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="modal-btn-icon" id="backToGridBtn" onclick="showGridView()" style="display: none;">
+          <i class="fa-solid fa-grip"></i> Grilla
+        </button>
+        <button type="button" class="modal-btn-icon modal-close" onclick="closeModal('galleryModal')">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="gallery-grid-view" id="galleryGridView"></div>
+
+    <div class="gallery-single-view" id="gallerySingleView">
+      <div class="gallery-viewer">
+        <button type="button" class="gal-arrow" onclick="prevImage()"><i class="fa-solid fa-chevron-left"></i></button>
+        <div class="gal-image-stage">
+          <div class="gal-img-wrapper">
+            <img id="galCurrentImg" src="" alt="Detalle" />
+            <span class="gal-watermark-sivi">Sivi</span>
+          </div>
+        </div>
+        <button type="button" class="gal-arrow" onclick="nextImage()"><i class="fa-solid fa-chevron-right"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function goToScreen(num) {
+      document.getElementById('screen1').classList.toggle('active', num === 1);
+      document.getElementById('screen2').classList.toggle('active', num === 2);
+    }
+
+    const playlist = [
+      {
+        title: "Te Veo",
+        artist: "José Madero",
+        cover: "https://i.audiomack.com/jose-madero/737c0da956.webp",
+        url: "https://dl.dropbox.com/scl/fi/x0525ivkqg8zikgioqygc/Jos-Madero-Te-Veo-a-la-Vuelta-JoseMaderoVEVO.mp3?rlkey=5xr9vfn8b8pjlgdepmyu3ab3n&st=09hvhg3v&dl=0"
+      },
+      {
+        title: "I Will Go To You Like The First Snow",
+        artist: "Ailee",
+        cover: "https://i.pinimg.com/originals/ad/57/67/ad5767148e2d358ae261ef537fbf1df2.gif",
+        url: "https://dl.dropbox.com/scl/fi/a7kfg2x5zze79bb8cg4sc/Ailee-I-Will-Go-To-You-Like-The-First-Snow-Goblin-OST-Traducida-al-Espa-ol-navillera.mp3?rlkey=1q3jkznvq26mjryl7p8crt3jd&st=c9uzqv8u&dl=0"
+      },
+      {
+        title: "Attraction",
+        artist: "Tearliner ft. Kim Go Eun",
+        cover: "https://i.pinimg.com/736x/4e/f3/d5/4ef3d57627812005e401931a3556cafb.jpg",
+        url: "https://dl.dropbox.com/scl/fi/2okun9j2wrzv6v7adyjq8/OST-Feat.-MV-STONE-MUSIC.mp3?rlkey=lizeklf64amva5na1n075eed6&st=pk8r4s0a&dl=0"
+      }
+    ];
+
+    const galleryImages = [
+      "https://i.pinimg.com/1200x/4d/b6/01/4db601f2c13e8e830b5d13e45a9e86c1.jpg",
+      "https://i.pinimg.com/736x/98/8c/2d/988c2d6dc1589e9a3198700d2a0267c7.jpg",
+      "https://i.pinimg.com/1200x/0d/7b/37/0d7b3714dcda18b4de44bd2b3cb5241c.jpg",
+      "https://i.pinimg.com/1200x/c8/fd/e1/c8fde172fcb5d7b0df301023f0942d4c.jpg",
+      "https://i.pinimg.com/1200x/e9/e8/16/e9e81624917bacd44f8c5e8fd79c484a.jpg",
+      "https://i.pinimg.com/1200x/79/31/12/79311230d7a288533b997a5d6823c7a1.jpg",
+      "https://i.pinimg.com/736x/f3/c0/17/f3c017420c2a008b0c76469a6be38dda.jpg",
+      "https://i.pinimg.com/736x/19/5c/2e/195c2e1cb4ae14837237fe846b757b9a.jpg",
+      "https://i.pinimg.com/1200x/77/1c/24/771c249810ac0ab3f4087840b5af68c4.jpg"
+    ];
+
+    const dedications = [
+      {
+        avatar: "https://u.cubeupload.com/xGabriela17/d2.jpeg",
+        text: "Para mi persona favorita, gracias por estar siempre a mi lado.",
+        author: "- Shiro."
+      },
+      {
+        avatar: "https://i.pinimg.com/736x/2e/d6/87/2ed68727692c498dea9bb7769a214348.jpg",
+        text: "Gracias por tu amistad incondicional, a pesar del tiempo y las situaciones de la vida. Mi deseo es que siempre seas feliz; te quiero mucho, BFFA.",
+        author: "- Gab"
+      },
+      {
+        avatar: "https://i.pinimg.com/736x/2e/d6/87/2ed68727692c498dea9bb7769a214348.jpg",
+        text: "Gracias por tu amistad incondicional, a pesar del tiempo y las situaciones de la vida. Mi deseo es que siempre seas feliz; te quiero mucho, BFFA.",
+        author: "- Gab"
+      }
+    ];
+
+    function showBackdrop() {
+      document.getElementById('modalBackdrop').classList.add('active');
+    }
+
+    function hideBackdropIfNoneOpen() {
+      const anyOpen = document.querySelectorAll('.modal-overlay.active').length > 0;
+      if (!anyOpen) {
+        document.getElementById('modalBackdrop').classList.remove('active');
+      }
+    }
+
+    function openAbout() {
+      document.getElementById('aboutModal').classList.add('active');
+      showBackdrop();
+    }
+
+    function openMusic() {
+      document.getElementById('musicModal').classList.add('active');
+      showBackdrop();
+    }
+
+    function openDedications() {
+      renderDedication();
+      document.getElementById('dedModal').classList.add('active');
+      showBackdrop();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+      hideBackdropIfNoneOpen();
+    }
+
+    function closeAllModals() {
+      document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active'));
+      hideBackdropIfNoneOpen();
+    }
+
+    const audio = document.getElementById('audioPlayer');
+    let currentTrack = 0;
+    let isShuffle = false;
+    let isRepeat = false;
+
+    function formatDropboxUrl(url) {
+      return url.replace('www.dropbox.com', 'dl.dropboxusercontent.com').replace('?dl=0', '?raw=1').replace('&dl=0', '&raw=1');
+    }
+
+    function loadTrack(index, autoplay = false) {
+      currentTrack = index;
+      const track = playlist[currentTrack];
+      document.getElementById('musicTitle').textContent = track.title;
+      document.getElementById('musicArtist').textContent = track.artist;
+      document.getElementById('musicCover').src = track.cover;
+      document.getElementById('miniTrackName').textContent = track.title;
+      document.getElementById('miniCoverImg').src = track.cover;
+      audio.src = formatDropboxUrl(track.url);
+      document.getElementById('progressFill').style.width = '0%';
+      document.getElementById('currentTimeText').textContent = '0:00';
+      if (autoplay) {
+        audio.play().then(() => updatePlayIcon(true)).catch(() => {});
+      } else {
+        updatePlayIcon(false);
+      }
+    }
+
+    function updatePlayIcon(playing) {
+      const icon = document.getElementById('playPauseIcon');
+      icon.className = playing ? 'fa-solid fa-pause' : 'fa-solid fa-play';
+    }
+
+    function togglePlay() {
+      if (audio.paused) {
+        audio.play().then(() => updatePlayIcon(true)).catch(() => {});
+      } else {
+        audio.pause();
+        updatePlayIcon(false);
+      }
+    }
+
+    function prevTrack() {
+      const nextIdx = (currentTrack - 1 + playlist.length) % playlist.length;
+      loadTrack(nextIdx, true);
+    }
+
+    function nextTrack() {
+      let nextIdx;
+      if (isShuffle && playlist.length > 1) {
+        do {
+          nextIdx = Math.floor(Math.random() * playlist.length);
+        } while (nextIdx === currentTrack);
+      } else {
+        nextIdx = (currentTrack + 1) % playlist.length;
+      }
+      loadTrack(nextIdx, true);
+    }
+
+    function toggleShuffle() {
+      isShuffle = !isShuffle;
+      document.getElementById('shuffleBtn').classList.toggle('active', isShuffle);
+    }
+
+    function toggleRepeat() {
+      isRepeat = !isRepeat;
+      audio.loop = isRepeat;
+      document.getElementById('repeatBtn').classList.toggle('active', isRepeat);
+    }
+
+    function formatTime(sec) {
+      if (isNaN(sec)) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    audio.addEventListener('timeupdate', () => {
+      if (audio.duration) {
+        const pct = (audio.currentTime / audio.duration) * 100;
+        document.getElementById('progressFill').style.width = `${pct}%`;
+        document.getElementById('currentTimeText').textContent = formatTime(audio.currentTime);
+      }
+    });
+
+    audio.addEventListener('loadedmetadata', () => {
+      document.getElementById('durationText').textContent = formatTime(audio.duration);
+    });
+
+    audio.addEventListener('ended', () => {
+      if (!isRepeat) nextTrack();
+    });
+
+    function seekAudio(e) {
+      if (!audio.duration) return;
+      const bar = document.getElementById('progressBar');
+      const rect = bar.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      audio.currentTime = ratio * audio.duration;
+    }
+
+    let currentImageIndex = 0;
+
+    function openGalleryGrid() {
+      const gridContainer = document.getElementById('galleryGridView');
+      gridContainer.innerHTML = '';
+
+      galleryImages.slice(0, 9).forEach((imgUrl, idx) => {
+        const card = document.createElement('div');
+        card.className = 'grid-thumb-card';
+        card.onclick = () => openSingleImage(idx);
+        card.innerHTML = `<img src="${imgUrl}" alt="Foto ${idx + 1}" />`;
+        gridContainer.appendChild(card);
+      });
+
+      showGridView();
+      document.getElementById('galleryModal').classList.add('active');
+      showBackdrop();
+    }
+
+    function showGridView() {
+      document.getElementById('galleryTitle').textContent = 'Pcback / Pstyle';
+      document.getElementById('galleryGridView').style.display = 'grid';
+      document.getElementById('gallerySingleView').classList.remove('active');
+      document.getElementById('backToGridBtn').style.display = 'none';
+    }
+
+    function openSingleImage(imgIdx) {
+      currentImageIndex = imgIdx;
+      document.getElementById('galleryGridView').style.display = 'none';
+      document.getElementById('gallerySingleView').classList.add('active');
+      document.getElementById('backToGridBtn').style.display = 'flex';
+      updateGalleryView();
+    }
+
+    function updateGalleryView() {
+      const total = Math.min(9, galleryImages.length);
+      document.getElementById('galCurrentImg').src = galleryImages[currentImageIndex];
+      document.getElementById('galleryTitle').textContent = `Pcback / Pstyle (${currentImageIndex + 1} / ${total})`;
+    }
+
+    function prevImage() {
+      const total = Math.min(9, galleryImages.length);
+      currentImageIndex = (currentImageIndex - 1 + total) % total;
+      updateGalleryView();
+    }
+
+    function nextImage() {
+      const total = Math.min(9, galleryImages.length);
+      currentImageIndex = (currentImageIndex + 1) % total;
+      updateGalleryView();
+    }
+
+    let currentDedIndex = 0;
+
+    function renderDedication() {
+      const d = dedications[currentDedIndex];
+      document.getElementById('dedAvatar').style.backgroundImage = `url('${d.avatar}')`;
+      document.getElementById('dedText').textContent = d.text;
+      document.getElementById('dedAuthor').textContent = d.author || '';
+    }
+
+    function changeDedication(step) {
+      currentDedIndex = (currentDedIndex + step + dedications.length) % dedications.length;
+      renderDedication();
+    }
+
+    function scaleCanvas() {
+      const card = document.getElementById('canvasCard');
+      const baseSize = 680;
+      const padding = 24;
+      const scale = Math.min((window.innerWidth - padding) / baseSize, (window.innerHeight - padding) / baseSize, 1);
+      card.style.transform = `scale(${scale})`;
+    }
+
+    window.addEventListener('resize', scaleCanvas);
+    window.addEventListener('load', () => {
+      scaleCanvas();
+      renderDedication();
+      loadTrack(0, false);
+    });
+    scaleCanvas();
+    renderDedication();
+    loadTrack(0, false);
+  </script>
+</body>
+</html>
