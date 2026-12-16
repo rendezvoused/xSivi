@@ -1,4 +1,78 @@
-<script>
+
+  <!DOCTYPE html>
+  <script>
+    function handleContainerScaling() {
+      const container = document.querySelector('.banner');
+      if (!container) return;
+
+      let wrapper = document.querySelector('.container-wrapper');
+      if (!wrapper) {
+        wrapper = document.createElement('div');
+        wrapper.className = 'container-wrapper';
+        container.parentNode.insertBefore(wrapper, container);
+        wrapper.appendChild(container);
+
+        const style = document.createElement('style');
+        style.textContent = `
+          .container-wrapper {
+            width: 100vw;
+            height: 100dvh;
+            overflow: hidden;
+            position: relative;
+            display: grid;
+            place-items: center;
+          }
+          .banner.scaled {
+            transform-origin: center center;
+          }
+        `;
+        document.head.appendChild(style);
+      }
+
+      function checkAndFreezeScaling() {
+        const baseWidth = 550;
+        const baseHeight = 550;
+        const padding = 20;
+
+        const viewportWidth = window.innerWidth - padding;
+        const viewportHeight = window.innerHeight - padding;
+
+        const scaleX = viewportWidth / baseWidth;
+        const scaleY = viewportHeight / baseHeight;
+        const scaleFactor = Math.min(scaleX, scaleY, 1);
+
+        if (scaleFactor < 1) {
+          container.style.transform = `scale(${scaleFactor})`;
+          container.classList.add('scaled');
+        } else {
+          container.style.transform = 'scale(1)';
+          container.classList.remove('scaled');
+        }
+      }
+
+      let resizeTimeout;
+      window.addEventListener('resize', function() {
+        clearTimeout(resizeTimeout);
+        resizeTimeout = setTimeout(checkAndFreezeScaling, 50);
+      });
+
+      window.addEventListener('orientationchange', function() {
+        setTimeout(checkAndFreezeScaling, 100);
+      });
+
+      setTimeout(checkAndFreezeScaling, 50);
+      setInterval(checkAndFreezeScaling, 500);
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      setTimeout(handleContainerScaling, 100);
+    });
+
+    window.addEventListener('load', handleContainerScaling);
+  </script>
+
+
+  <script>
         document.addEventListener('contextmenu', (e) => {
             e.preventDefault(); 
         });
@@ -13,7 +87,7 @@
                 e.preventDefault(); 
             }
         });
-  <!DOCTYPE html>
+</script>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
